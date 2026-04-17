@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SAVE NATURE</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#008000">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(-45deg,#d4ffd4,#a8e6a3,#eaffea);
+  background-size:400% 400%;
+  animation:bg 10s ease infinite;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+header{
+  background:green;
+  color:white;
+  text-align:center;
+  padding:15px;
+  font-size:22px;
+}
+
+.topbar{
+  text-align:center;
+  padding:10px;
+}
+
+input,select{
+  padding:8px;
+  margin:5px;
+}
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  padding:15px;
+}
+
+.card{
+  background:white;
+  border-radius:10px;
+  text-align:center;
+  overflow:hidden;
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  background:green;
+  color:white;
+  border:none;
+  padding:8px;
+  width:100%;
+}
+
+.cart{
+  position:fixed;
+  right:10px;
+  top:80px;
+  background:white;
+  padding:10px;
+  width:200px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌿 SAVE NATURE APP</header>
+
+<div class="topbar">
+<input id="search" placeholder="Search plants">
+<select id="filter">
+<option value="all">All</option>
+<option value="flower">Flowers</option>
+<option value="indoor">Indoor</option>
+</select>
+</div>
+
+<div class="cart">
+<h3>🛒 Cart</h3>
+<div id="cartBox"></div>
+<p>Total: Rs <span id="total">0</span></p>
+<button onclick="checkout()">Pay / Order</button>
+</div>
+
+<div class="container">
+
+<div class="card" data-type="flower">
+<img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6">
+<h3>Rose</h3>
+<p>Rs 300</p>
+<button onclick="add('Rose',300)">Add</button>
+</div>
+
+<div class="card" data-type="indoor">
+<img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6">
+<h3>Snake Plant</h3>
+<p>Rs 500</p>
+<button onclick="add('Snake Plant',500)">Add</button>
+</div>
+
+</div>
+
+<script>
+let cart=[];
+let total=0;
+
+function add(name,price){
+  cart.push({name,price});
+  total+=price;
+  render();
+}
+
+function render(){
+  let box=document.getElementById("cartBox");
+  box.innerHTML="";
+  cart.forEach(i=>{
+    let d=document.createElement("div");
+    d.innerHTML=i.name+" - Rs."+i.price;
+    box.appendChild(d);
+  });
+  document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+  let phone="94762152143";
+  let msg="SAVE NATURE ORDER:\n";
+  cart.forEach(i=>{
+    msg+=i.name+" - Rs."+i.price+"\n";
+  });
+  msg+="\nTotal: Rs."+total;
+
+  window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(msg);
+}
+
+/* SEARCH + FILTER */
+let search=document.getElementById("search");
+let filter=document.getElementById("filter");
+let cards=document.querySelectorAll(".card");
+
+function update(){
+  cards.forEach(c=>{
+    let name=c.querySelector("h3").innerText.toLowerCase();
+    let type=c.getAttribute("data-type");
+
+    let ok=name.includes(search.value.toLowerCase()) &&
+    (filter.value==="all" || filter.value===type);
+
+    c.style.display=ok?"block":"none";
+  });
+}
+
+search.addEventListener("input",update);
+filter.addEventListener("change",update);
+
+/* PWA */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
